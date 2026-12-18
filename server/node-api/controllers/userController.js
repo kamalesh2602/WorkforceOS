@@ -130,15 +130,22 @@ async function listTeamLeads(req, res) {
                 assigned.set(id, { ...current });
             }
 
-            const projectList = Array.from(assigned.entries()).map(([id, info]) => {
-                const project = projectByKey.get(id);
-                return {
-                    id,
-                    name: project?.project || '',
-                    status: project?.status || '',
-                    role: info.role
-                };
-            });
+            // Only keep links to projects that still exist. Deleted projects are
+            // removed from the list automatically; cancelled/completed remain visible.
+            const projectList = Array.from(assigned.entries())
+                .map(([id, info]) => {
+                    const project = projectByKey.get(id);
+                    if (!project) return null;
+                    return {
+                        id,
+                        name: project.project || '',
+                        status: project.status || '',
+                        role: info.role
+                    };
+                })
+                .filter(Boolean);
+
+            const activeProjectCount = projectList.filter((project) => project.status === 'Active').length;
 
             return {
                 id: String(lead.user._id),
@@ -148,6 +155,7 @@ async function listTeamLeads(req, res) {
                 projectId: lead.user.project ? String(lead.user.project) : null,
                 projects: projectList,
                 projectCount: projectList.length,
+                activeProjectCount,
                 createdAt: lead.user.createdAt,
                 updatedAt: lead.user.updatedAt
             };

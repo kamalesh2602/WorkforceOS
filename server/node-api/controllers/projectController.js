@@ -456,6 +456,13 @@ const deleteProject = async (req, res) => {
         }
 
         await Project.findByIdAndDelete(project._id);
+
+        // Clear stale User.project links that pointed at the deleted project.
+        await User.updateMany(
+            { project: project._id },
+            { $unset: { project: 1 } }
+        );
+
         return res.json({ message: 'Project deleted successfully' });
     } catch (err) {
         console.error('Failed to delete project:', err.message);

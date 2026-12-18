@@ -172,6 +172,7 @@ export default function TeamLeadManagement() {
                   <th>Username</th>
                   <th>Full name</th>
                   <th>Projects</th>
+                  <th>Project names</th>
                   <th>Status</th>
                   <th>Created</th>
                   <th>Actions</th>
@@ -182,14 +183,18 @@ export default function TeamLeadManagement() {
                   <tr key={tl.id}>
                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>{tl.username}</td>
                     <td>{tl.fullname || '—'}</td>
-                    <td
-                      className="tabular-nums"
-                      title={(tl.projects || []).map((p) => p.name).filter(Boolean).join('\n') || 'No projects linked'}
-                    >
-                      {tl.projectCount ?? (tl.projects?.length || 0)}
+                    <td className="tabular-nums" title={(tl.projects || []).map((p) => `${p.name}${p.status ? ` (${p.status})` : ''}`).join('\n') || 'No projects linked'}>
+                      {tl.activeProjectCount ?? 0} active / {tl.projectCount ?? (tl.projects?.length || 0)} total
+                    </td>
+                    <td style={{ color: 'var(--ink-secondary)', maxWidth: 320 }}>
+                      {(tl.projects || []).length
+                        ? (tl.projects || []).map((p) => p.name).filter(Boolean).join(', ')
+                        : 'No current projects'}
                     </td>
                     <td>
-                      <span className="badge badge-info">Active</span>
+                      <span className={`badge ${(tl.activeProjectCount ?? 0) > 0 ? 'badge-success' : 'badge-neutral'}`}>
+                        {(tl.activeProjectCount ?? 0) > 0 ? 'Assigned' : 'No active project'}
+                      </span>
                     </td>
                     <td className="tabular-nums" style={{ color: 'var(--ink-secondary)' }}>{formatDate(tl.createdAt)}</td>
                     <td>
